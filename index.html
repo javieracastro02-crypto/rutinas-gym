@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Rutinas Gym</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #141414;
+    --card: #1c1c1c;
+    --accent: #e8f060;
+    --accent2: #60f0c8;
+    --text: #f0f0f0;
+    --muted: #666;
+    --border: #2a2a2a;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; min-height: 100vh; overflow-x: hidden; }
+  .home { display: flex; flex-direction: column; min-height: 100vh; padding: 40px 24px 32px; }
+  .home-header { margin-bottom: 48px; }
+  .greeting { font-family: 'Bebas Neue', sans-serif; font-size: clamp(48px, 12vw, 80px); line-height: 0.9; color: var(--text); }
+  .greeting span { color: var(--accent); display: block; }
+  .subtitle { font-size: 14px; color: var(--muted); margin-top: 12px; font-weight: 300; }
+  .day-cards { display: flex; flex-direction: column; gap: 16px; flex: 1; }
+  .day-card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 28px; cursor: pointer; position: relative; overflow: hidden; flex: 1; }
+  .day-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--accent); }
+  .day-card.day2::before { background: var(--accent2); }
+  .day-card:active { transform: scale(0.98); background: #222; }
+  .day-label { font-family: 'Bebas Neue', sans-serif; font-size: 13px; letter-spacing: 3px; color: var(--accent); margin-bottom: 8px; }
+  .day-card.day2 .day-label { color: var(--accent2); }
+  .day-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(32px, 8vw, 48px); line-height: 1; margin-bottom: 16px; }
+  .day-meta { display: flex; gap: 12px; flex-wrap: wrap; }
+  .tag { font-size: 12px; padding: 4px 12px; border-radius: 20px; background: rgba(255,255,255,0.06); color: var(--muted); font-weight: 500; }
+  .start-btn { margin-top: 12px; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--accent); }
+  .day-card.day2 .start-btn { color: var(--accent2); }
+  .workout-view { display: none; flex-direction: column; min-height: 100vh; }
+  .workout-view.active { display: flex; }
+  .workout-top { padding: 20px 24px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--bg); z-index: 10; }
+  .back-btn { background: none; border: none; color: var(--muted); font-size: 24px; cursor: pointer; }
+  .workout-title-small { font-family: 'Bebas Neue', sans-serif; font-size: 20px; color: var(--text); }
+  .progress-text { font-size: 13px; color: var(--muted); }
+  .progress-bar-wrap { height: 3px; background: var(--border); position: sticky; top: 61px; z-index: 10; }
+  .progress-bar-fill { height: 100%; background: var(--accent); transition: width 0.4s ease; }
+  .exercise-display { flex: 1; display: flex; flex-direction: column; padding: 0 24px 120px; }
+  .phase-header { padding: 24px 0 8px; font-family: 'Bebas Neue', sans-serif; font-size: 13px; letter-spacing: 3px; color: var(--accent); text-transform: uppercase; }
+  .current-exercise-block { background: var(--card); border: 1px solid var(--border); border-radius: 24px; padding: 32px 28px; margin-bottom: 12px; position: relative; overflow: hidden; }
+  .current-exercise-block::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--accent); }
+  .current-label { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+  .current-name { font-family: 'Bebas Neue', sans-serif; font-size: clamp(36px, 9vw, 56px); line-height: 1; margin-bottom: 20px; }
+  .current-prescription { display: flex; gap: 12px; flex-wrap: wrap; }
+  .prescription-chip { background: rgba(232,240,96,0.1); border: 1px solid rgba(232,240,96,0.2); color: var(--accent); font-family: 'Bebas Neue', sans-serif; font-size: 22px; padding: 8px 20px; border-radius: 12px; }
+  .weight-chip { background: rgba(255,255,255,0.04); border: 1px solid var(--border); color: var(--muted); font-size: 14px; padding: 8px 16px; border-radius: 12px; display: flex; align-items: center; gap: 6px; }
+  .timer-block { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 24px; margin-bottom: 12px; text-align: center; }
+  .timer-display { font-family: 'Bebas Neue', sans-serif; font-size: 80px; line-height: 1; color: var(--accent); letter-spacing: 4px; transition: color 0.3s; }
+  .timer-display.warning { color: #f07060; }
+  .timer-label { font-size: 12px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px; }
+  .timer-controls { display: flex; gap: 12px; justify-content: center; margin-top: 16px; }
+  .timer-btn { border: none; border-radius: 14px; font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 15px; cursor: pointer; padding: 14px 28px; }
+  .timer-btn.primary { background: var(--accent); color: #0a0a0a; flex: 1; }
+  .timer-btn.secondary { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+  .next-block { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .next-label { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .next-name { font-family: 'Bebas Neue', sans-serif; font-size: 22px; color: var(--text); }
+  .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--bg); border-top: 1px solid var(--border); padding: 16px 24px 32px; display: flex; gap: 12px; z-index: 20; }
+  .nav-btn { flex: 1; border: none; border-radius: 16px; font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 16px; cursor: pointer; padding: 18px; }
+  .nav-btn.prev { background: var(--card); color: var(--text); border: 1px solid var(--border); flex: 0 0 80px; font-size: 22px; }
+  .nav-btn.next-ex { background: var(--accent); color: #0a0a0a; font-size: 17px; }
+  .complete-screen { display: none; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 40px 24px; text-align: center; }
+  .complete-screen.active { display: flex; }
+  .complete-icon { font-size: 80px; margin-bottom: 24px; }
+  .complete-title { font-family: 'Bebas Neue', sans-serif; font-size: 56px; line-height: 1; margin-bottom: 12px; color: var(--accent); }
+  .complete-sub { font-size: 16px; color: var(--muted); margin-bottom: 48px; line-height: 1.6; }
+  .complete-btn { background: var(--accent); color: #0a0a0a; border: none; border-radius: 18px; font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 17px; padding: 20px 48px; cursor: pointer; }
+  .rest-indicator { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); }
+  .home-view { display: flex; }
+  .home-view.hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="home-view home" id="homeView">
+  <div class="home-header">
+    <div class="greeting">LET'S<span>WORK.</span></div>
+    <div class="subtitle">40–50 min · Gym · Nivel avanzado</div>
+  </div>
+  <div class="day-cards">
+    <div class="day-card" onclick="startWorkout(0)">
+      <div class="day-label">DÍA 01</div>
+      <div class="day-title">PIERNAS<br>+ CORE</div>
+      <div class="day-meta"><span class="tag">🔥 Trotadora</span><span class="tag">Barra · Discos</span><span class="tag">Colchoneta</span></div>
+      <div class="start-btn">COMENZAR →</div>
+    </div>
+    <div class="day-card day2" onclick="startWorkout(1)">
+      <div class="day-label">DÍA 02</div>
+      <div class="day-title">BRAZOS<br>+ CORE</div>
+      <div class="day-meta"><span class="tag">🔥 Trotadora</span><span class="tag">Mancuernas</span><span class="tag">Colchoneta</span></div>
+      <div class="start-btn">COMENZAR →</div>
+    </div>
+  </div>
+</div>
+<div class="workout-view" id="workoutView">
+  <div class="workout-top">
+    <button class="back-btn" onclick="goHome()">←</button>
+    <div class="workout-title-small" id="workoutTitleSmall"></div>
+    <div class="progress-text" id="progressText"></div>
+  </div>
+  <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressBar" style="width:0%"></div></div>
+  <div class="exercise-display" id="exerciseDisplay"></div>
+  <div class="bottom-nav">
+    <button class="nav-btn prev" onclick="prevExercise()">←</button>
+    <button class="nav-btn next-ex" id="nextBtn" onclick="nextExercise()">SIGUIENTE →</button>
+  </div>
+</div>
+<div class="complete-screen" id="completeScreen">
+  <div class="complete-icon">💪</div>
+  <div class="complete-title">¡RUTINA<br>COMPLETADA!</div>
+  <div class="complete-sub">Excelente sesión.<br>Ve a buscar ese desayuno proteico. 🥚</div>
+  <button class="complete-btn" onclick="goHome()">VOLVER AL INICIO</button>
+</div>
+<script>
+const workouts = [
+  {
+    title: "PIERNAS + CORE",
+    accent: "#e8f060",
+    phases: [
+      {
+        name: "CALENTAMIENTO",
+        exercises: [
+          { name: "Trotadora con elevación", sets: null, reps: "10 MIN", weight: null, timed: true, seconds: 600 }
+        ]
+      },
+      {
+        name: "PIERNAS",
+        note: "60 seg descanso entre series",
+        exercises: [
+          { name: "Peso Muerto con Barra", sets: "3", reps: "10 REPS", weight: "35–40 kg", timed: false },
+          { name: "Sentadilla con Discos", sets: "3", reps: "12 REPS", weight: "20 kg", timed: false },
+          { name: "Hip Thrust con Barra", sets: "3", reps: "12 REPS", weight: "40–50 kg", timed: false },
+          { name: "Weighted Knee Ups", sets: "3", reps: "16 REPS", weight: "7.5 kg", timed: false },
+          { name: "Glute Bridge Marches", sets: "3", reps: "30 SEG", weight: "Sin peso", timed: true, seconds: 30 }
+        ]
+      },
+      {
+        name: "CORE",
+        note: "2 rondas · 15 seg descanso entre ejercicios",
+        exercises: [
+          { name: "Dead Bugs", sets: "2", reps: "30 SEG", weight: "Colchoneta", timed: true, seconds: 30 },
+          { name: "Toe Taps", sets: "2", reps: "30 SEG", weight: "Colchoneta", timed: true, seconds: 30 },
+          { name: "Knee to Elbow Crunch", sets: "2", reps: "30 SEG", weight: "Colchoneta", timed: true, seconds: 30 },
+          { name: "Weighted Crunch Up", sets: "2", reps: "30 SEG", weight: "5 kg", timed: true, seconds: 30 }
+        ]
+      }
+    ]
+  },
+  {
+    title: "BRAZOS + CORE",
+    accent: "#60f0c8",
+    phases: [
+      {
+        name: "CALENTAMIENTO",
+        exercises: [
+          { name: "Trotadora con elevación", sets: null, reps: "10 MIN", weight: null, timed: true, seconds: 600 }
+        ]
+      },
+      {
+        name: "BRAZOS",
+        note: "60 seg descanso entre series",
+        exercises: [
+          { name: "Rows con Mancuernas", sets: "3", reps: "15 REPS", weight: "10 kg c/brazo", timed: false },
+          { name: "Bicep Curls", sets: "3", reps: "12 REPS", weight: "7.5 kg c/brazo", timed: false },
+          { name: "Tricep Extensions", sets: "3", reps: "12 REPS", weight: "7.5 kg", timed: false },
+          { name: "Dumbbell Shoulder Taps", sets: "3", reps: "12 REPS", weight: "5 kg c/mano", timed: false },
+          { name: "Weighted Jumping Jacks", sets: "3", reps: "16 REPS", weight: "5 kg c/mano", timed: false }
+        ]
+      },
+      {
+        name: "CORE",
+        note: "2 rondas · 15 seg descanso entre ejercicios",
+        exercises: [
+          { name: "Crossbody Crunch", sets: "2", reps: "16 c/lado", weight: "7.5 kg", timed: false },
+          { name: "Dumbbell Drop Obliques", sets: "2", reps: "16 REPS", weight: "10 kg", timed: false },
+          { name: "Weighted Crunch Up", sets: "2", reps: "30 SEG", weight: "5 kg", timed: true, seconds: 30 },
+          { name: "Dead Bugs", sets: "2", reps: "30 SEG", weight: "Colchoneta", timed: true, seconds: 30 }
+        ]
+      }
+    ]
+  }
+];
+
+let currentWorkout = null;
+let flatExercises = [];
+let currentIndex = 0;
+let timerInterval = null;
+let timerSeconds = 0;
+let timerRunning = false;
+
+function flattenWorkout(workout) {
+  let flat = [];
+  workout.phases.forEach(phase => {
+    phase.exercises.forEach((ex, i) => {
+      flat.push({ ...ex, phaseName: phase.name, phaseNote: phase.note || null, isFirstInPhase: i === 0 });
+    });
+  });
+  return flat;
+}
+
+function startWorkout(dayIndex) {
+  currentWorkout = workouts[dayIndex];
+  flatExercises = flattenWorkout(currentWorkout);
+  currentIndex = 0;
+  document.getElementById('homeView').classList.add('hidden');
+  document.getElementById('workoutView').classList.add('active');
+  document.getElementById('workoutTitleSmall').textContent = currentWorkout.title;
+  document.documentElement.style.setProperty('--accent', currentWorkout.accent);
+  renderExercise();
+}
+
+function goHome() {
+  clearInterval(timerInterval);
+  timerRunning = false;
+  document.getElementById('homeView').classList.remove('hidden');
+  document.getElementById('workoutView').classList.remove('active');
+  document.getElementById('completeScreen').classList.remove('active');
+  document.documentElement.style.setProperty('--accent', '#e8f060');
+}
+
+function renderExercise() {
+  clearInterval(timerInterval);
+  timerRunning = false;
+  const total = flatExercises.length;
+  const ex = flatExercises[currentIndex];
+  const next = flatExercises[currentIndex + 1];
+  const pct = Math.round((currentIndex / total) * 100);
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('progressText').textContent = `${currentIndex + 1}/${total}`;
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.textContent = currentIndex === total - 1 ? '¡LISTO! 💪' : 'SIGUIENTE →';
+  let html = '';
+  if (ex.isFirstInPhase) {
+    html += `<div class="phase-header">${ex.phaseName}</div>`;
+    if (ex.phaseNote) html += `<div class="rest-indicator"><div class="dot"></div>${ex.phaseNote}</div>`;
+  }
+  html += `<div class="current-exercise-block" style="margin-top:16px">
+    <div class="current-label">EJERCICIO ACTUAL</div>
+    <div class="current-name">${ex.name}</div>
+    <div class="current-prescription">
+      ${ex.sets ? `<div class="prescription-chip">${ex.sets} SERIES</div>` : ''}
+      <div class="prescription-chip">${ex.reps}</div>
+      ${ex.weight ? `<div class="weight-chip">🏋️ ${ex.weight}</div>` : ''}
+    </div>
+  </div>`;
+  if (ex.timed) {
+    timerSeconds = ex.seconds;
+    html += `<div class="timer-block">
+      <div class="timer-label">TIEMPO</div>
+      <div class="timer-display" id="timerDisplay">${formatTime(timerSeconds)}</div>
+      <div class="timer-controls">
+        <button class="timer-btn secondary" onclick="resetTimer(${ex.seconds})">↺</button>
+        <button class="timer-btn primary" id="timerStartBtn" onclick="toggleTimer()">▶ INICIAR</button>
+      </div>
+    </div>`;
+  }
+  if (next) {
+    html += `<div class="next-block">
+      <div>
+        <div class="next-label">A CONTINUACIÓN</div>
+        <div class="next-name">${next.name}</div>
+      </div>
+      <div>→</div>
+    </div>`;
+  }
+  document.getElementById('exerciseDisplay').innerHTML = html;
+}
+
+function formatTime(s) {
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  return `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+}
+
+function toggleTimer() {
+  if (timerRunning) {
+    clearInterval(timerInterval);
+    timerRunning = false;
+    document.getElementById('timerStartBtn').textContent = '▶ CONTINUAR';
+  } else {
+    timerRunning = true;
+    document.getElementById('timerStartBtn').textContent = '⏸ PAUSAR';
+    timerInterval = setInterval(() => {
+      timerSeconds--;
+      const display = document.getElementById('timerDisplay');
+      if (display) {
+        display.textContent = formatTime(timerSeconds);
+        if (timerSeconds <= 5) display.classList.add('warning');
+        else display.classList.remove('warning');
+      }
+      if (timerSeconds <= 0) {
+        clearInterval(timerInterval);
+        timerRunning = false;
+        if (display) display.textContent = '¡LISTO!';
+        if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+      }
+    }, 1000);
+  }
+}
+
+function resetTimer(seconds) {
+  clearInterval(timerInterval);
+  timerRunning = false;
+  timerSeconds = seconds;
+  const display = document.getElementById('timerDisplay');
+  if (display) { display.textContent = formatTime(timerSeconds); display.classList.remove('warning'); }
+  const btn = document.getElementById('timerStartBtn');
+  if (btn) btn.textContent = '▶ INICIAR';
+}
+
+function nextExercise() {
+  clearInterval(timerInterval);
+  timerRunning = false;
+  if (currentIndex >= flatExercises.length - 1) {
+    document.getElementById('workoutView').classList.remove('active');
+    document.getElementById('completeScreen').classList.add('active');
+    return;
+  }
+  currentIndex++;
+  renderExercise();
+  window.scrollTo(0, 0);
+}
+
+function prevExercise() {
+  if (currentIndex <= 0) return;
+  clearInterval(timerInterval);
+  timerRunning = false;
+  currentIndex--;
+  renderExercise();
+  window.scrollTo(0, 0);
+}
+</script>
+</body>
+</html>
